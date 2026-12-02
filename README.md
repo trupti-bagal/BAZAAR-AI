@@ -8,19 +8,23 @@ BAZAAR AI is a separate project under `D:\College\BazaarAI\Bazaar_AI`. The earli
 Listo AI project was only inspected; its files, secrets and image mappings were
 never copied, modified or deleted.
 
-## Status: Stage 5 complete
+## Status: Stage 7 complete
 
-All five stages are complete: foundation, backend/database, full frontend,
-AI assistant + verified local image library, and Stage 5 integration/QA/hardening.
+All seven stages are complete: foundation, backend/database, full frontend,
+AI assistant + verified local image library, Stage 5 integration/QA/hardening,
+Stage 6 customer shopping experience, and Stage 7 admin marketplace management.
+
 The platform is a local-development release, not a production deployment.
 
 - Customer: registration/login, categories, shops, search, AI assistant, product
   detail, cart, COD checkout, orders, delivery tracking, wishlist and profile.
 - Shop owner: shop profile/onboarding, product CRUD, prices, inventory,
-  shop orders and business insights.
-- Admin: users, shops, categories, products, orders and platform overview.
+  shop orders and business insights; setup CTAs for shop-less owners.
+- Admin: users, shops, categories, products, orders and platform overview, plus
+  marketplace analytics and the shop/product verification workflows.
 - Cash on delivery only. No online payment, gateway or real-money capture exists.
-- 55 automated backend tests, frontend typecheck and production build all pass.
+- Backend suite **100 passed**, frontend suite **62 passed, typecheck and production
+  build all pass**.
 - Full browser QA passed for customer, shopkeeper and admin workflows with no
   white screens, uncaught JS errors, broken navigation or failed critical APIs.
 
@@ -129,13 +133,16 @@ start** on an empty database. Those legacy passwords are never hardcoded.
 
 A separate **Pune demo** adds three role accounts
 (`demo.customer@bazaar.ai`, `demo.owner@bazaar.ai`, `demo.admin@bazaar.ai`) and
-five clearly labelled sample shops. Its password is a public, development-only
-value (`BazaarDemo123!` by default, overridable with `DEMO_STAGE4_PASSWORD`); it
-is not a secret and is installed only when `SEED_DEMO_DATA` is enabled. See
+five clearly labelled sample shops. Its password is supplied through the
+environment-only variable `DEMO_STAGE4_PASSWORD` and is installed only when
+`SEED_DEMO_DATA` is enabled; **users must configure their own local demo
+password** rather than reusing any shared value. See
 [Stage 4 Pune demo guide](docs/STAGE4_DEMO.md) for the data, location behaviour
 and safety notes.
 
-Use these only on a local machine. Do not enable `SEED_DEMO_DATA` in a shared or
+All Pune demo shops, sample inventory and approximate locations are **demo
+data** and must not be presented as real businesses. Use these only on a local
+machine. Do not enable `SEED_DEMO_DATA` in a shared or
 public deployment, and do not commit real passwords or `.env` files. Rotate or
 remove the seeded users before sharing the instance. Public registration can
 create customer/shopkeeper accounts only; an admin creates further admins via
@@ -152,8 +159,12 @@ create customer/shopkeeper accounts only; an admin creates further admins via
    A newly registered shopkeeper with no shop sees setup CTAs instead of a blank
    dashboard, product list or order list; shop-only API calls are skipped until
    a shop exists.
-3. **Admin** — sign in -> overview -> manage users, shops, categories, products
-   and orders.
+3. **Admin** — sign in -> overview -> manage users, shops, categories, products,
+   orders and platform analytics -> verify pending shops and moderate submitted
+   products (approve or reject individual listings, then approve or reject the shop).
+   Approving a shop publishes its pending product submissions; rejecting a product
+   keeps it hidden even after shop approval. Products from unapproved shops never
+   appear publicly.
 
 State transitions are validated on both sides. Terminal states (`delivered`,
 `cancelled`, `rejected`) cannot be changed, and UI dropdowns only offer valid
@@ -198,8 +209,9 @@ Other project documents: [feature inventory](docs/FEATURE_INVENTORY.md),
 [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md),
 [role access](docs/ROLE_ACCESS.md), [frontend plan](docs/FRONTEND_PLAN.md),
 [image audit](docs/image_audit.md), the
-[Stage 4 Pune demo guide](docs/STAGE4_DEMO.md) and the
-[Stage 5 completion report](docs/STAGE5_COMPLETION_REPORT.md).
+[Stage 4 Pune demo guide](docs/STAGE4_DEMO.md), the
+[Stage 5 completion report](docs/STAGE5_COMPLETION_REPORT.md) and the
+[Stage 7 completion report](docs/STAGE7_COMPLETION_REPORT.md).
 
 Successful list responses use `{ success, message, data, meta }`. Errors use a
 consistent `{ success: false, error: { code, message }, detail }` envelope:
@@ -217,14 +229,18 @@ python -c "from app.main import app; s=app.openapi(); print(app.title, app.versi
 python -m pytest tests -q
 ```
 
-Expected: `Bazaar AI 2.0.0 96 paths` and `55 passed, 1 warning`.
+Expected: `Bazaar AI 2.0.0 105 paths` and `100 passed, 2 warnings`.
 
 Frontend, from `frontend/`:
 
 ```bash
 npm run typecheck
+npm test
 npm run build
 ```
+
+The frontend suite (`vitest`) currently passes **62 tests**, `typecheck` passes and
+the production build passes.
 
 Both pass. The production build emits `dist/`; serve it behind a reverse proxy
 that maps `/api` to the backend.
@@ -253,7 +269,10 @@ Bazaar_AI/
 │   ├── API_PLAN.md
 │   ├── API_REFERENCE.md          # generated from live OpenAPI
 │   ├── FRONTEND_PLAN.md
-│   └── image_audit.md
+│   ├── image_audit.md
+│   ├── STAGE4_DEMO.md
+│   ├── STAGE5_COMPLETION_REPORT.md
+│   └── STAGE7_COMPLETION_REPORT.md
 ├── backend/
 │   ├── .env.example              # secret-free template
 │   ├── requirements.txt
@@ -266,7 +285,7 @@ Bazaar_AI/
 │   │   ├── routers/              # auth, categories, stores, products, cart, orders,
 │   │   │                         # delivery, analytics, ai, admin, wishlist, reviews, ...
 │   │   └── services/             # ai, geo, cart, inventory, lists, notifications, storage
-│   └── tests/                    # 55 pytest tests, including Stage 5 hardening
+│   └── tests/                    # 100 pytest tests, including Stage 5 hardening and Stage 7 admin management
 └── frontend/
     ├── .env.example              # secret-free template
     ├── package.json
@@ -291,7 +310,7 @@ Bazaar_AI/
         │   ├── LandingPage.tsx
         │   ├── customer/         # products, stores, assistant, cart, checkout, orders, ...
         │   ├── shop/             # dashboard, profile, products, inventory, prices, orders, analytics
-        │   └── admin/            # dashboard, users, shops, categories, products, orders
+        │   └── admin/            # dashboard, users, shops, categories, products, orders, analytics, shop detail
         └── types/api.ts
 ```
 
@@ -301,7 +320,8 @@ Bazaar_AI/
 - `SECRET_KEY` is mandatory and read only from the environment/local `.env`.
 - JWT bearer tokens and bcrypt password hashing protect authenticated routes.
 - Role and ownership checks isolate customer, shopkeeper and admin data; public
-  catalogue/store reads hide pending or rejected stores and their products.
+  catalogue/store reads hide pending or rejected stores and their unapproved
+  products, and admin-only endpoints reject non-admin actors.
 - Strict enums, validated status transitions, terminal-state immutability,
   idempotent restock and tracker rollback prevent invalid order mutations.
 - Remote image URLs are rejected; only local `/images/...` paths are accepted.
@@ -315,6 +335,10 @@ Bazaar_AI/
 - **Stage 3** — full customer, shopkeeper and admin frontend.
 - **Stage 4** — catalogue-grounded AI assistant and verified local image library.
 - **Stage 5** — integration, hardening, full browser QA and launch documentation.
+- **Stage 6** — customer shopping experience: homepage, search/sort/filters, AI
+  assistant chat and shopping list, cart/checkout, orders, tracking, wishlist.
+- **Stage 7** — admin marketplace management: shop/product/user/order/category
+  management, analytics, and the pending-shop/product approval workflow.
 
 There is no remaining stage gate. Keep this as a local-development release unless
 security, hosting and LLM configuration are reviewed for a public deployment.
