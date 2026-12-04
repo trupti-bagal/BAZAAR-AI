@@ -5,7 +5,11 @@ import { Button, Field, InlineNotice, Select, TextInput } from "../components/ui
 import { homeForRole, useAuth } from "../lib/auth";
 import { errorMessage } from "../lib/format";
 
-/** Public, development-only demo credentials. Never used for real accounts. */
+/**
+ * Public, development-only demo credentials. The password must be configured
+ * through the local Vite environment (`VITE_DEMO_LOGIN_PASSWORD`); there is no
+ * built-in default. Never used for real accounts.
+ */
 export const DEMO_ACCOUNTS = [
   { id: "customer", label: "Customer demo", email: "demo.customer@bazaar.ai" },
   { id: "shopkeeper", label: "Shop owner demo", email: "demo.owner@bazaar.ai" },
@@ -13,7 +17,7 @@ export const DEMO_ACCOUNTS = [
 ] as const;
 
 export const DEMO_LOGIN_PASSWORD =
-  import.meta.env.VITE_DEMO_LOGIN_PASSWORD || "BazaarDemo123!";
+  import.meta.env.VITE_DEMO_LOGIN_PASSWORD || "";
 
 const showDemoLogin =
   import.meta.env.MODE !== "production" ||

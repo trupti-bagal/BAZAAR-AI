@@ -179,7 +179,9 @@ approval must not resurrect rejected products.
 
 - Backend: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8010` (pid 23436), healthy.
 - Frontend: `vite --host 127.0.0.1 --port 5175` (pid 21096), serving latest build.
-- Demo accounts: `demo.admin@bazaar.ai` / `BazaarDemo123!` (admin),
-  `demo.owner@bazaar.ai`, `demo.customer@bazaar.ai`.
+- Demo accounts: `demo.admin@bazaar.ai`, `demo.owner@bazaar.ai`,
+  `demo.customer@bazaar.ai` — passwords are configured via local environment
+  variables only (`DEMO_STAGE4_PASSWORD` backend, `VITE_DEMO_LOGIN_PASSWORD`
+  frontend) and must not be hardcoded.
 
 **Stage 7 is complete and verified.**

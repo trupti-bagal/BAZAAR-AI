@@ -21,12 +21,14 @@ from app.seed_stage4 import (
     DEMO_EMAILS,
     DEMO_MARKER,
     DEMO_OWNER_SHOP,
-    DEMO_PASSWORD,
     STAGE4_DEMO_PRODUCTS,
     STAGE4_DEMO_SHOPS,
     seed_stage4_pune_demo,
 )
 from app.services.geo import haversine_distance_km
+
+# Throwaway credential for the isolated test database only; never a real demo password.
+TEST_DEMO_PASSWORD = "bazaar-stage4-local-test-password"
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -62,7 +64,7 @@ def stage4():
             session,
             role_map=role_map,
             category_map=category_map,
-            password=DEMO_PASSWORD,
+            password=TEST_DEMO_PASSWORD,
         )
     finally:
         session.close()
@@ -80,7 +82,7 @@ def stage4():
 def _login(client, email):
     response = client.post(
         "/api/auth/login",
-        json={"email": email, "password": DEMO_PASSWORD},
+        json={"email": email, "password": TEST_DEMO_PASSWORD},
     )
     assert response.status_code == 200, response.text
     payload = response.json()
@@ -238,7 +240,7 @@ def test_stage4_seed_is_idempotent_and_does_not_overwrite_existing_rows(stage4):
         seed_stage4_pune_demo(
             session,
             role_map={role.name: role.id for role in session.query(Role).all()},
-            password=DEMO_PASSWORD,
+            password=TEST_DEMO_PASSWORD,
         )
         after = (
             session.query(User).count(),

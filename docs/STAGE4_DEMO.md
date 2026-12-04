@@ -30,14 +30,16 @@ with three labelled sample orders, including a low-stock example
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Customer | `demo.customer@bazaar.ai` | `BazaarDemo123!` |
-| Shop owner | `demo.owner@bazaar.ai` | `BazaarDemo123!` |
-| Admin | `demo.admin@bazaar.ai` | `BazaarDemo123!` |
+| Customer | `demo.customer@bazaar.ai` | Configured via `DEMO_STAGE4_PASSWORD` |
+| Shop owner | `demo.owner@bazaar.ai` | Configured via `DEMO_STAGE4_PASSWORD` |
+| Admin | `demo.admin@bazaar.ai` | Configured via `DEMO_STAGE4_PASSWORD` |
 
-`BazaarDemo123!` is a **public, development-only** value, not a secret and not
-used for any real account. Set `DEMO_STAGE4_PASSWORD` in the backend
-environment to override it before seeding. The generic legacy demo accounts
-still use their own env-only passwords.
+The demo password is **never hardcoded** in source or documentation. It must be
+supplied through the local environment only — set `DEMO_STAGE4_PASSWORD` in the
+backend environment before seeding, and set the matching `VITE_DEMO_LOGIN_PASSWORD`
+in the frontend environment for the one-click demo selector. No default value is
+applied; seeding refuses to run without a configured password. The generic legacy
+demo accounts still use their own env-only passwords.
 
 On the sign-in page, a development-only selector offers one-click access to
 these three roles. It is hidden in production builds unless the explicit
@@ -57,17 +59,18 @@ SEED_DEMO_DATA=true
 DEMO_ADMIN_PASSWORD=<existing generic demo password>
 DEMO_SHOPKEEPER_PASSWORD=<existing generic demo password>
 DEMO_CUSTOMER_PASSWORD=<existing generic demo password>
-DEMO_STAGE4_PASSWORD=BazaarDemo123!
+DEMO_STAGE4_PASSWORD=<configured demo password>
 ```
 
 Restart the backend after changing these values. On an already-seeded database,
 startup calls the Pune seeder again and only adds missing rows.
 
-Frontend environment example (optional; the selector uses safe defaults):
+Frontend environment example (optional; the selector uses the configured demo
+password):
 
 ```text
 VITE_API_BASE_URL=/api
-VITE_DEMO_LOGIN_PASSWORD=BazaarDemo123!
+VITE_DEMO_LOGIN_PASSWORD=<configured demo password>
 ```
 
 Do not enable this in a shared or public deployment. Do not commit `.env`

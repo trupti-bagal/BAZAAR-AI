@@ -34,9 +34,9 @@ from app.models.models import (
 
 DEMO_MARKER = "DEMO DATA — sample listing, not an official partnership or live inventory."
 
-# Public, development-only password. It is never used for real accounts and is
-# only installed when SEED_DEMO_DATA is explicitly enabled.
-DEMO_PASSWORD = "BazaarDemo123!"
+# The demo password is never hardcoded here. Callers pass it explicitly or the
+# seeded value comes from the DEMO_STAGE4_PASSWORD environment variable; seeding
+# is refused when no password has been configured.
 
 DEMO_EMAILS = {
     "customer": "demo.customer@bazaar.ai",

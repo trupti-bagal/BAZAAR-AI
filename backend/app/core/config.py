@@ -29,7 +29,7 @@ class Settings:
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440")
     )
 
-    # --- Optional demo seed (passwords are never hardcoded in source) ---
+    # --- Optional demo seed (passwords are configured via environment only) ---
     SEED_DEMO_DATA: bool = os.getenv(
         "SEED_DEMO_DATA", "false"
     ).strip().lower() in {"1", "true", "yes", "on"}
@@ -37,8 +37,9 @@ class Settings:
     DEMO_SHOPKEEPER_PASSWORD: str = os.getenv("DEMO_SHOPKEEPER_PASSWORD", "")
     DEMO_CUSTOMER_PASSWORD: str = os.getenv("DEMO_CUSTOMER_PASSWORD", "")
     # Public development-only password for the small Pune demo accounts. It is
-    # installed only when SEED_DEMO_DATA is explicitly enabled.
-    DEMO_STAGE4_PASSWORD: str = os.getenv("DEMO_STAGE4_PASSWORD", "BazaarDemo123!")
+    # configured through the environment (never hardcoded) and is installed only
+    # when SEED_DEMO_DATA is explicitly enabled.
+    DEMO_STAGE4_PASSWORD: str = os.getenv("DEMO_STAGE4_PASSWORD", "")
 
     # --- AI Engine (configurable LLM API) ---
     LLM_API_KEY: str = os.getenv("LLM_API_KEY", "")
